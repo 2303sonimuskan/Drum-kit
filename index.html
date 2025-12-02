@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Drum Kit</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ffb86b;
+      --muted:#9aa7bd;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071028 0%, #081425 60%);
+      color:#e6eef8;
+    }
+
+    .app {
+      width: min(980px, 94vw);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      display:flex;
+      gap:24px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .left {
+      flex:1;
+      padding:10px 8px;
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size:24px;
+      letter-spacing:0.2px;
+    }
+    p.lead{
+      margin:0 0 18px 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .keys {
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:12px;
+      margin-top:6px;
+    }
+
+    .key {
+      background: var(--card);
+      border-radius:12px;
+      padding:18px 12px;
+      text-align:center;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .08s cubic-bezier(.2,.9,.3,1), box-shadow .08s;
+      box-shadow: 0 8px 18px rgba(6,12,24,0.45);
+      border:1px solid rgba(255,255,255,0.03);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .key.small { padding:12px 8px; }
+    .key k {
+      display:block;
+    }
+
+    .key .label {
+      font-size:13px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .key .kbd {
+      font-size:20px;
+      font-weight:700;
+      letter-spacing:0.6px;
+    }
+
+    .key:active, .key.active {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 18px 36px rgba(12,24,44,0.5);
+      border-color: rgba(255,184,107,0.18);
+    }
+
+    .right {
+      width:260px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .meter {
+      width:100%;
+      height:110px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      padding:12px;
+      text-align:center;
+      color:var(--muted);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .controls {
+      display:flex;
+      gap:10px;
+      margin-top:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+
+    .btn {
+      background:var(--glass);
+      border-radius:10px;
+      padding:8px 10px;
+      cursor:pointer;
+      border:1px solid rgba(255,255,255,0.03);
+      font-size:13px;
+      color:var(--muted);
+    }
+    .btn.primary {
+      background:linear-gradient(90deg,#ffb86b22,#ff8a8a11);
+      color:#ffefdf;
+      border:1px solid rgba(255,184,107,0.12);
+    }
+
+    footer {
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    /* small screens */
+    @media (max-width:720px){
+      .app { flex-direction:column; padding:18px; gap:18px; }
+      .right{ width:100%; }
+      .keys{ grid-template-columns: repeat(3,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Drum kit">
+    <div class="left">
+      <h1>Drum Kit — play with keyboard or click</h1>
+      <p class="lead">Keys: A S D F G H J K L — each button is a drum. Click or press the matching key to play.</p>
+
+      <div class="keys" id="keys">
+        <!-- Map buttons to sounds via data-sound -->
+        <div class="key" data-key="KeyA" data-sound="kick" tabindex="0">
+          <div class="kbd">A</div>
+          <div class="label">Kick</div>
+        </div>
+        <div class="key" data-key="KeyS" data-sound="snare" tabindex="0">
+          <div class="kbd">S</div>
+          <div class="label">Snare</div>
+        </div>
+        <div class="key" data-key="KeyD" data-sound="hat" tabindex="0">
+          <div class="kbd">D</div>
+          <div class="label">Hi-hat</div>
+        </div>
+        <div class="key" data-key="KeyF" data-sound="tom" tabindex="0">
+          <div class="kbd">F</div>
+          <div class="label">Tom</div>
+        </div>
+        <div class="key" data-key="KeyG" data-sound="ride" tabindex="0">
+          <div class="kbd">G</div>
+          <div class="label">Ride</div>
+        </div>
+
+        <div class="key" data-key="KeyH" data-sound="clap" tabindex="0">
+          <div class="kbd">H</div>
+          <div class="label">Clap</div>
+        </div>
+        <div class="key" data-key="KeyJ" data-sound="openhat" tabindex="0">
+          <div class="kbd">J</div>
+          <div class="label">Open Hat</div>
+        </div>
+        <div class="key" data-key="KeyK" data-sound="perc" tabindex="0">
+          <div class="kbd">K</div>
+          <div class="label">Perc</div>
+        </div>
+        <div class="key" data-key="KeyL" data-sound="cowbell" tabindex="0">
+          <div class="kbd">L</div>
+          <div class="label">Cowbell</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="meter" id="meter">
+        <div style="font-weight:700; font-size:16px;">Web Audio Drum Kit</div>
+        <div style="font-size:12px; margin-top:6px;">Audio context: <span id="actxState">suspended</span></div>
+
+        <div class="controls" style="margin-top:10px;">
+          <button class="btn" id="resumeBtn">Resume Audio</button>
+          <button class="btn" id="randomBtn">Random Beat</button>
+          <button class="btn primary" id="stopBtn">Stop Beat</button>
+        </div>
+      </div>
+
+      <footer>
+        Tip: Press keys A–L. Use <strong>Resume Audio</strong> if sound is blocked by browser autoplay policy.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Basic Web Audio Drum Kit
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContext();
+    const actxStateEl = document.getElementById('actxState');
+
+    function updateActxState(){
+      actxStateEl.textContent = ctx.state;
+    }
+    updateActxState();
+
+    // small helper: noise buffer
+    function createNoiseBuffer() {
+      const buf = ctx.createBuffer(1, ctx.sampleRate * 1.0, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buf;
+    }
+    const noiseBuffer = createNoiseBuffer();
+
+    // Drum voices
+    function playKick(time = ctx.currentTime, velocity = 1) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, time);
+      osc.frequency.exponentialRampToValueAtTime(40, time + 0.25);
+
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.8 * velocity, time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.5);
+
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.6);
+    }
+
+    function playSnare(time = ctx.currentTime, velocity = 1) {
+      // noise part
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.setValueAtTime(1800, time);
+
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.001, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.9 * velocity, time + 0.02);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.25);
+
+      noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noise.start(time);
+      noise.stop(time + 0.3);
+
+      // body (tone)
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(200, time);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(0.6 * velocity, time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.25);
+
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.25);
+    }
+
+    function playHat(time = ctx.currentTime, closed=true, velocity = 1) {
+      const bufferSrc = ctx.createBufferSource();
+      bufferSrc.buffer = noiseBuffer;
+      const band = ctx.createBiquadFilter();
+      band.type = 'highpass';
+      band.frequency.setValueAtTime(closed ? 6000 : 4000, time);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(0.3 * velocity, time + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + (closed ? 0.06 : 0.25));
+
+      bufferSrc.connect(band).connect(gain).connect(ctx.destination);
+      bufferSrc.start(time);
+      bufferSrc.stop(time + (closed ? 0.07 : 0.3));
+    }
+
+    function playTom(time = ctx.currentTime, velocity = 1, freq = 300) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.5, time + 0.25);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(0.6 * velocity, time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.5);
+
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.6);
+    }
+
+    function playClap(time = ctx.currentTime, velocity = 1) {
+      // multiple noise bursts to simulate a clap
+      for (let i = 0; i < 4; i++) {
+        const n = ctx.createBufferSource();
+        n.buffer = noiseBuffer;
+        const band = ctx.createBiquadFilter();
+        band.type = 'highpass';
+        band.frequency.value = 900;
+        const g = ctx.createGain();
+        const t = time + i * 0.01;
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.3 * velocity, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+        n.connect(band).connect(g).connect(ctx.destination);
+        n.start(t);
+        n.stop(t + 0.2);
+      }
+    }
+
+    function playPerc(time = ctx.currentTime, velocity = 1) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1200, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(0.5 * velocity, time + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.15);
+    }
+
+    function playCowbell(time = ctx.currentTime, velocity = 1) {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(760, time);
+      osc2.frequency.setValueAtTime(980, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(0.5 * velocity, time + 0.001);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.25);
+
+      const mix = ctx.createGain();
+      osc1.connect(mix);
+      osc2.connect(mix);
+      mix.connect(gain).connect(ctx.destination);
+
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + 0.25);
+      osc2.stop(time + 0.25);
+    }
+
+    function playRide(time = ctx.currentTime, velocity = 1) {
+      // sustained hat-like texture
+      playHat(time, false, velocity * 0.6);
+      for(let i=1;i<5;i++){
+        playHat(time + i*0.02, false, velocity*0.25);
+      }
+    }
+
+    // mapping
+    const soundMap = {
+      'kick': playKick,
+      'snare': playSnare,
+      'hat': (t,v)=>playHat(t,true,v),
+      'openhat': (t,v)=>playHat(t,false,v),
+      'tom': (t,v)=>playTom(t,v,300),
+      'ride': playRide,
+      'clap': playClap,
+      'perc': playPerc,
+      'cowbell': playCowbell
+    };
+
+    // UI interactions
+    const keysContainer = document.getElementById('keys');
+    const keys = Array.from(document.querySelectorAll('.key'));
+
+    function triggerSoundByElement(el, velocity=1) {
+      const sound = el.dataset.sound;
+      if (!sound) return;
+      const fn = soundMap[sound];
+      if (!fn) return;
+      const now = ctx.currentTime;
+      fn(now, velocity);
+      animateKey(el);
+    }
+
+    function animateKey(el){
+      el.classList.add('active');
+      setTimeout(()=> el.classList.remove('active'), 140);
+    }
+
+    // Mouse click
+    keysContainer.addEventListener('click', (e) => {
+      const keyEl = e.target.closest('.key');
+      if (!keyEl) return;
+      // resume context on first interaction if suspended
+      if (ctx.state === 'suspended') ctx.resume().then(updateActxState);
+      triggerSoundByElement(keyEl);
+    });
+
+    // Keyboard
+    window.addEventListener('keydown', (e) => {
+      // ignore if focus in input (none here, but safe)
+      if (e.repeat) return;
+      const code = e.code;
+      const el = document.querySelector(`.key[data-key="${code}"]`);
+      if (el) {
+        if (ctx.state === 'suspended') ctx.resume().then(updateActxState);
+        triggerSoundByElement(el);
+      }
+    });
+
+    // Resume audio button (browsers block autoplay sometimes)
+    document.getElementById('resumeBtn').addEventListener('click', async ()=>{
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+        updateActxState();
+      }
+    });
+
+    // Simple random beat loop
+    let beatTimer = null;
+    const randomBtn = document.getElementById('randomBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    function startRandomBeat(bpm=100){
+      if (beatTimer) return;
+      const interval = (60 / bpm) * 1000;
+      beatTimer = setInterval(()=>{
+        // random choose a sound from main drums
+        const pool = ['kick','hat','snare','perc','tom','cowbell'];
+        const choice = pool[Math.floor(Math.random()*pool.length)];
+        const el = document.querySelector(`.key[data-sound="${choice}"]`);
+        if (el) triggerSoundByElement(el, Math.random()*0.8 + 0.3);
+      }, interval/2);
+    }
+
+    randomBtn.addEventListener('click', ()=>{
+      if (ctx.state === 'suspended') ctx.resume().then(updateActxState);
+      startRandomBeat(110);
+    });
+
+    stopBtn.addEventListener('click', ()=>{
+      if (beatTimer) {
+        clearInterval(beatTimer);
+        beatTimer = null;
+      }
+    });
+
+    // accessibility: allow focus/Enter to trigger
+    keys.forEach(k=>{
+      k.addEventListener('keydown', (e)=>{
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerSoundByElement(k);
+        }
+      });
+    });
+
+    // show initial state
+    updateActxState();
+  </script>
+</body>
+</html>
